@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:collaboration id="Collab_1">
+<bpmn:participant id="Participant_P1" name="Користувач" processRef="Process_User"/>
+<bpmn:participant id="Participant_P2" name="Система DriveLog" processRef="Process_System"/>
+<bpmn:messageFlow id="Msg_m1" name="Дані заправки" sourceRef="U4" targetRef="S1"/>
+<bpmn:messageFlow id="Msg_m2" name="Результат обробки" sourceRef="S11" targetRef="U5"/>
+</bpmn:collaboration>
+<bpmn:process id="Process_User" isExecutable="false">
+<bpmn:laneSet id="LaneSet_P1">
+<bpmn:lane id="Lane_L1" name="Зареєстрований користувач">
+<bpmn:flowNodeRef>U1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U3</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>G0</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U4</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U5</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U7</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U8</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>U9</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="U1" name="Потрібно записати заправку"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:userTask id="U2" name="Увійти в систему"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="U3" name="Обрати автомобіль"><bpmn:incoming>f2</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="G0" name=""><bpmn:incoming>f3</bpmn:incoming><bpmn:incoming>f10</bpmn:incoming><bpmn:outgoing>f4</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="U4" name="Ввести дані заправки"><bpmn:incoming>f4</bpmn:incoming><bpmn:outgoing>f5</bpmn:outgoing></bpmn:userTask>
+<bpmn:intermediateCatchEvent id="U5" name="Очікувати відповідь системи"><bpmn:incoming>f5</bpmn:incoming><bpmn:outgoing>f6</bpmn:outgoing><bpmn:messageEventDefinition id="MED_U5"/></bpmn:intermediateCatchEvent>
+<bpmn:exclusiveGateway id="G1" name="Запис збережено?"><bpmn:incoming>f6</bpmn:incoming><bpmn:outgoing>f7</bpmn:outgoing><bpmn:outgoing>f9</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="U7" name="Переглянути витрату пального"><bpmn:incoming>f7</bpmn:incoming><bpmn:outgoing>f8</bpmn:outgoing></bpmn:userTask>
+<bpmn:endEvent id="U8" name="Заправку записано"><bpmn:incoming>f8</bpmn:incoming></bpmn:endEvent>
+<bpmn:userTask id="U9" name="Виправити введені дані"><bpmn:incoming>f9</bpmn:incoming><bpmn:outgoing>f10</bpmn:outgoing></bpmn:userTask>
+<bpmn:sequenceFlow id="f1" sourceRef="U1" targetRef="U2"/>
+<bpmn:sequenceFlow id="f2" sourceRef="U2" targetRef="U3"/>
+<bpmn:sequenceFlow id="f3" sourceRef="U3" targetRef="G0"/>
+<bpmn:sequenceFlow id="f4" sourceRef="G0" targetRef="U4"/>
+<bpmn:sequenceFlow id="f5" sourceRef="U4" targetRef="U5"/>
+<bpmn:sequenceFlow id="f6" sourceRef="U5" targetRef="G1"/>
+<bpmn:sequenceFlow id="f7" name="Так" sourceRef="G1" targetRef="U7"/>
+<bpmn:sequenceFlow id="f8" sourceRef="U7" targetRef="U8"/>
+<bpmn:sequenceFlow id="f9" name="Ні" sourceRef="G1" targetRef="U9"/>
+<bpmn:sequenceFlow id="f10" sourceRef="U9" targetRef="G0"/>
+</bpmn:process>
+<bpmn:process id="Process_System" isExecutable="false">
+<bpmn:laneSet id="LaneSet_P2">
+<bpmn:lane id="Lane_L2" name="Модуль обліку">
+<bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S2</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S3</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S4</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S6</bpmn:flowNodeRef>
+</bpmn:lane>
+<bpmn:lane id="Lane_L3" name="Модуль розрахунку">
+<bpmn:flowNodeRef>S7</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S8</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S10</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S9</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S11</bpmn:flowNodeRef>
+<bpmn:flowNodeRef>S12</bpmn:flowNodeRef>
+</bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="S1" name="Отримано дані заправки"><bpmn:outgoing>f11</bpmn:outgoing><bpmn:messageEventDefinition id="MED_S1"/></bpmn:startEvent>
+<bpmn:serviceTask id="S2" name="Перевірити пробіг і суми"><bpmn:incoming>f11</bpmn:incoming><bpmn:outgoing>f12</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="S3" name="Дані коректні?"><bpmn:incoming>f12</bpmn:incoming><bpmn:outgoing>f13</bpmn:outgoing><bpmn:outgoing>f14</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="S4" name="Сформувати повідомлення про помилку"><bpmn:incoming>f14</bpmn:incoming><bpmn:outgoing>f20</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="S6" name="Зберегти запис про заправку"><bpmn:incoming>f13</bpmn:incoming><bpmn:outgoing>f15</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="S7" name="Є попередня заправка?"><bpmn:incoming>f15</bpmn:incoming><bpmn:outgoing>f16</bpmn:outgoing><bpmn:outgoing>f17</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="S8" name="Розрахувати витрату л/100 км"><bpmn:incoming>f16</bpmn:incoming><bpmn:outgoing>f18</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="S10" name="Позначити «недостатньо даних»"><bpmn:incoming>f17</bpmn:incoming><bpmn:outgoing>f19</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="S9" name=""><bpmn:incoming>f18</bpmn:incoming><bpmn:incoming>f19</bpmn:incoming><bpmn:incoming>f20</bpmn:incoming><bpmn:outgoing>f21</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:sendTask id="S11" name="Надіслати результат користувачу"><bpmn:incoming>f21</bpmn:incoming><bpmn:outgoing>f22</bpmn:outgoing></bpmn:sendTask>
+<bpmn:endEvent id="S12" name="Обробку завершено"><bpmn:incoming>f22</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f11" sourceRef="S1" targetRef="S2"/>
+<bpmn:sequenceFlow id="f12" sourceRef="S2" targetRef="S3"/>
+<bpmn:sequenceFlow id="f13" name="Так" sourceRef="S3" targetRef="S6"/>
+<bpmn:sequenceFlow id="f14" name="Ні" sourceRef="S3" targetRef="S4"/>
+<bpmn:sequenceFlow id="f15" sourceRef="S6" targetRef="S7"/>
+<bpmn:sequenceFlow id="f16" name="Так" sourceRef="S7" targetRef="S8"/>
+<bpmn:sequenceFlow id="f17" name="Ні" sourceRef="S7" targetRef="S10"/>
+<bpmn:sequenceFlow id="f18" sourceRef="S8" targetRef="S9"/>
+<bpmn:sequenceFlow id="f19" sourceRef="S10" targetRef="S9"/>
+<bpmn:sequenceFlow id="f20" sourceRef="S4" targetRef="S9"/>
+<bpmn:sequenceFlow id="f21" sourceRef="S9" targetRef="S11"/>
+<bpmn:sequenceFlow id="f22" sourceRef="S11" targetRef="S12"/>
+<bpmn:textAnnotation id="Note_1"><bpmn:text>Пробіг більший за попередній; літри &gt; 0; сума ≥ 0</bpmn:text></bpmn:textAnnotation>
+<bpmn:association id="Assoc_1" sourceRef="S2" targetRef="Note_1"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="Diagram_1"><bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_1">
+<bpmndi:BPMNShape id="Sh_Participant_P1" bpmnElement="Participant_P1" isHorizontal="true"><dc:Bounds x="30" y="40" width="1830" height="260"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_Participant_P2" bpmnElement="Participant_P2" isHorizontal="true"><dc:Bounds x="30" y="380" width="1830" height="420"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_Lane_L1" bpmnElement="Lane_L1" isHorizontal="true"><dc:Bounds x="90" y="40" width="1770" height="260"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_Lane_L2" bpmnElement="Lane_L2" isHorizontal="true"><dc:Bounds x="90" y="380" width="1770" height="230"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_Lane_L3" bpmnElement="Lane_L3" isHorizontal="true"><dc:Bounds x="90" y="610" width="1770" height="190"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U1" bpmnElement="U1"><dc:Bounds x="137" y="112" width="36" height="36"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U2" bpmnElement="U2"><dc:Bounds x="223" y="98" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U3" bpmnElement="U3"><dc:Bounds x="368" y="98" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_G0" bpmnElement="G0" isMarkerVisible="true"><dc:Bounds x="525" y="105" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U4" bpmnElement="U4"><dc:Bounds x="618" y="98" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U5" bpmnElement="U5"><dc:Bounds x="1422" y="112" width="36" height="36"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_G1" bpmnElement="G1" isMarkerVisible="true"><dc:Bounds x="1505" y="105" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U7" bpmnElement="U7"><dc:Bounds x="1588" y="98" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U8" bpmnElement="U8"><dc:Bounds x="1792" y="112" width="36" height="36"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_U9" bpmnElement="U9"><dc:Bounds x="1468" y="208" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S1" bpmnElement="S1"><dc:Bounds x="662" y="452" width="36" height="36"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S2" bpmnElement="S2"><dc:Bounds x="728" y="438" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S3" bpmnElement="S3" isMarkerVisible="true"><dc:Bounds x="885" y="445" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S4" bpmnElement="S4"><dc:Bounds x="848" y="533" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S6" bpmnElement="S6"><dc:Bounds x="978" y="438" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S7" bpmnElement="S7" isMarkerVisible="true"><dc:Bounds x="1015" y="680" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S8" bpmnElement="S8"><dc:Bounds x="1118" y="628" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S10" bpmnElement="S10"><dc:Bounds x="1118" y="728" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S9" bpmnElement="S9" isMarkerVisible="true"><dc:Bounds x="1275" y="680" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S11" bpmnElement="S11"><dc:Bounds x="1378" y="673" width="124" height="64"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_S12" bpmnElement="S12"><dc:Bounds x="1542" y="687" width="36" height="36"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Sh_Note_1" bpmnElement="Note_1"><dc:Bounds x="700" y="388" width="200" height="32"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="Ed_f1" bpmnElement="f1"><di:waypoint x="173" y="130"/><di:waypoint x="223" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f2" bpmnElement="f2"><di:waypoint x="347" y="130"/><di:waypoint x="368" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f3" bpmnElement="f3"><di:waypoint x="492" y="130"/><di:waypoint x="525" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f4" bpmnElement="f4"><di:waypoint x="575" y="130"/><di:waypoint x="618" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f5" bpmnElement="f5"><di:waypoint x="742" y="130"/><di:waypoint x="1422" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f6" bpmnElement="f6"><di:waypoint x="1458" y="130"/><di:waypoint x="1505" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f7" bpmnElement="f7"><di:waypoint x="1555" y="130"/><di:waypoint x="1588" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f8" bpmnElement="f8"><di:waypoint x="1712" y="130"/><di:waypoint x="1792" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f9" bpmnElement="f9"><di:waypoint x="1530" y="155"/><di:waypoint x="1530" y="208"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f10" bpmnElement="f10"><di:waypoint x="1468" y="240"/><di:waypoint x="550" y="240"/><di:waypoint x="550" y="155"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f11" bpmnElement="f11"><di:waypoint x="698" y="470"/><di:waypoint x="728" y="470"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f12" bpmnElement="f12"><di:waypoint x="852" y="470"/><di:waypoint x="885" y="470"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f13" bpmnElement="f13"><di:waypoint x="935" y="470"/><di:waypoint x="978" y="470"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f14" bpmnElement="f14"><di:waypoint x="910" y="495"/><di:waypoint x="910" y="533"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f15" bpmnElement="f15"><di:waypoint x="1040" y="502"/><di:waypoint x="1040" y="680"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f16" bpmnElement="f16"><di:waypoint x="1065" y="705"/><di:waypoint x="1093" y="705"/><di:waypoint x="1093" y="660"/><di:waypoint x="1118" y="660"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f17" bpmnElement="f17"><di:waypoint x="1040" y="730"/><di:waypoint x="1040" y="760"/><di:waypoint x="1118" y="760"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f18" bpmnElement="f18"><di:waypoint x="1242" y="660"/><di:waypoint x="1258" y="660"/><di:waypoint x="1258" y="705"/><di:waypoint x="1275" y="705"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f19" bpmnElement="f19"><di:waypoint x="1242" y="760"/><di:waypoint x="1300" y="760"/><di:waypoint x="1300" y="730"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f20" bpmnElement="f20"><di:waypoint x="972" y="565"/><di:waypoint x="1300" y="565"/><di:waypoint x="1300" y="680"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f21" bpmnElement="f21"><di:waypoint x="1325" y="705"/><di:waypoint x="1378" y="705"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_f22" bpmnElement="f22"><di:waypoint x="1502" y="705"/><di:waypoint x="1542" y="705"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_Msg_m1" bpmnElement="Msg_m1"><di:waypoint x="680" y="162"/><di:waypoint x="680" y="452"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_Msg_m2" bpmnElement="Msg_m2"><di:waypoint x="1440" y="673"/><di:waypoint x="1440" y="148"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="Ed_Assoc_1" bpmnElement="Assoc_1"><di:waypoint x="812" y="430"/><di:waypoint x="790" y="438"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
