@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+title Sequence Diagram: додавання запису про заправку
+
+actor "Користувач" as User
+participant "Веб-інтерфейс" as UI
+participant "RefuelController" as Ctrl
+participant "RefuelService" as Svc
+participant "RefuelRepository" as Repo
+database "База даних" as DB
+
+User -> UI : Вводить дату, пробіг, літри, вартість
+UI -> Ctrl : POST /vehicles/{id}/refuels (JWT, дані)
+activate Ctrl
+Ctrl -> Ctrl : перевірити JWT і належність авто
+Ctrl -> Svc : addRefuel(vehicleId, data)
+activate Svc
+Svc -> Repo : findLastByVehicle(vehicleId)
+activate Repo
+Repo -> DB : SELECT останньої заправки
+DB --> Repo : RefuelRecord або null
+Repo --> Svc : попередня заправка
+deactivate Repo
+
+alt дані коректні (пробіг більший за попередній, літри > 0, сума ≥ 0)
+  Svc -> Repo : save(refuel)
+  activate Repo
+  Repo -> DB : INSERT заправки
+  DB --> Repo : ok
+  Repo --> Svc : збережений запис
+  deactivate Repo
+  alt є попередня заправка
+    Svc -> Svc : calculateConsumption(prev, curr)
+    Svc --> Ctrl : запис + витрата л/100 км
+  else попередньої заправки немає
+    Svc --> Ctrl : запис + «недостатньо даних»
+  end
+  Ctrl --> UI : 201 Created (результат)
+  UI --> User : Показує збережений запис і витрату
+else дані некоректні
+  Svc --> Ctrl : ValidationError
+  Ctrl --> UI : 422 Unprocessable Entity (повідомлення)
+  UI --> User : Повідомлення про помилку, повторне введення
+end
+deactivate Svc
+deactivate Ctrl
+@enduml

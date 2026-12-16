@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+}
+skinparam actorBorderColor #1F3864
+title Use Case Diagram: DriveLog
+
+actor "Гість" as Guest
+actor "Зареєстрований\nкористувач" as User
+actor "Адміністратор" as Admin
+
+User <|-- Admin
+
+rectangle "DriveLog" {
+  usecase "Переглянути\nможливості системи" as UC1
+  usecase "Зареєструватися" as UC2
+  usecase "Увійти в систему" as UC3
+  usecase "Додати автомобіль" as UC4
+  usecase "Додати запис\nпро заправку" as UC5
+  usecase "Перевірити пробіг\nі суми" as UC6
+  usecase "Розрахувати витрату\nпального" as UC7
+  usecase "Позначити «недостатньо\nданих»" as UC8
+  usecase "Облікувати витрати\nна автомобіль" as UC9
+  usecase "Вести історію ремонту\nта обслуговування" as UC10
+  usecase "Налаштувати нагадування\nпро ТО" as UC11
+  usecase "Переглянути облікові\nзаписи" as UC12
+}
+
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+User --> UC4
+User --> UC5
+User --> UC9
+User --> UC10
+User --> UC11
+Admin --> UC12
+
+UC4 ..> UC3 : <<include>>
+UC5 ..> UC3 : <<include>>
+UC9 ..> UC3 : <<include>>
+UC10 ..> UC3 : <<include>>
+UC11 ..> UC3 : <<include>>
+UC5 ..> UC6 : <<include>>
+UC5 ..> UC7 : <<include>>
+UC8 ..> UC7 : <<extend>>
+@enduml

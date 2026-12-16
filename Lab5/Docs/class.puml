@@ -1,0 +1,103 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+}
+title Class Diagram: DriveLog
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ExpenseCategory {
+  INSURANCE
+  PARKING
+  WASH
+  OTHER
+}
+
+class User {
+  -id : Long
+  -email : String
+  -passwordHash : String
+  -role : Role
+  -createdAt : DateTime
+  +register() : void
+  +login(email : String, password : String) : boolean
+  +logout() : void
+}
+
+class Administrator {
+  +viewAccounts() : List<User>
+}
+
+class Vehicle {
+  -id : Long
+  -brand : String
+  -model : String
+  -year : int
+  -currentMileage : int
+  +updateMileage(mileage : int) : void
+}
+
+class RefuelRecord {
+  -id : Long
+  -date : Date
+  -mileage : int
+  -liters : Decimal
+  -totalCost : Decimal
+  -fullTank : boolean
+  +validate(prevMileage : int) : boolean
+}
+
+class FuelConsumption {
+  -distanceKm : int
+  -liters : Decimal
+  -litersPer100Km : Decimal
+  +calculate(prev : RefuelRecord, curr : RefuelRecord) : Decimal
+}
+
+class Expense {
+  -id : Long
+  -category : ExpenseCategory
+  -amount : Decimal
+  -date : Date
+  -note : String
+  +getTotalByPeriod(from : Date, to : Date) : Decimal
+}
+
+class ServiceRecord {
+  -id : Long
+  -date : Date
+  -mileage : int
+  -workType : String
+  -cost : Decimal
+  +getHistory() : List<ServiceRecord>
+}
+
+class Reminder {
+  -id : Long
+  -title : String
+  -dueDate : Date
+  -dueMileage : int
+  -isDone : boolean
+  +isDue(currentMileage : int) : boolean
+  +markDone() : void
+}
+
+Administrator --|> User
+User --> Role
+Expense --> ExpenseCategory
+
+User "1" --> "0..*" Vehicle : володіє
+Vehicle "1" *-- "0..*" RefuelRecord : містить
+Vehicle "1" *-- "0..*" Expense : містить
+Vehicle "1" *-- "0..*" ServiceRecord : містить
+Vehicle "1" *-- "0..*" Reminder : має
+FuelConsumption ..> RefuelRecord : використовує
+FuelConsumption "0..*" --> "1" Vehicle : для
+@enduml
