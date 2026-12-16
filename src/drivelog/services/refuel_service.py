@@ -4,11 +4,8 @@ from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from .consumption import calculate_consumption
-from .validation import ValidationError, validate_refuel
-
-
-class VehicleNotFound(Exception):
-    """Автомобіль із таким id не існує."""
+from .validation import validate_refuel
+from .vehicle_service import get_vehicle
 
 
 def _get_last_refuel(db: Session, vehicle_id: int) -> models.RefuelRecord | None:
@@ -23,9 +20,7 @@ def _get_last_refuel(db: Session, vehicle_id: int) -> models.RefuelRecord | None
 def add_refuel(
     db: Session, vehicle_id: int, data: schemas.RefuelCreate
 ) -> tuple[models.RefuelRecord, float | None]:
-    vehicle = db.get(models.Vehicle, vehicle_id)
-    if vehicle is None:
-        raise VehicleNotFound(f"Автомобіль {vehicle_id} не знайдено")
+    vehicle = get_vehicle(db, vehicle_id)
 
     last = _get_last_refuel(db, vehicle_id)
     prev_mileage = last.mileage if last else None
