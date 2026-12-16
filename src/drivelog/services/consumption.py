@@ -1,15 +1,19 @@
 """Розрахунок витрати пального (US-006)."""
 
+KM_BASE = 100  # витрата рахується на 100 км
+PRECISION = 2  # знаків після коми у результаті
+
+
+def _has_enough_data(prev_mileage: int | None, full_tank: bool, prev_full_tank: bool) -> bool:
+    """Метод «повного баку»: потрібна попередня заправка і обидві до повного баку."""
+    return prev_mileage is not None and full_tank and prev_full_tank
+
 
 def calculate_consumption(prev_mileage, mileage, liters, full_tank=True, prev_full_tank=True):
-    """Повертає витрату л/100 км або None, якщо даних недостатньо.
-
-    Метод «повного баку»: витрата рахується лише між двома заправками до
-    повного баку, інакше результат був би занижено.
-    """
-    if prev_mileage is None or not full_tank or not prev_full_tank:
+    """Повертає витрату л/100 км або None, якщо даних недостатньо."""
+    if not _has_enough_data(prev_mileage, full_tank, prev_full_tank):
         return None
     distance = mileage - prev_mileage
     if distance <= 0:
         return None
-    return round(liters / distance * 100, 2)
+    return round(liters / distance * KM_BASE, PRECISION)
