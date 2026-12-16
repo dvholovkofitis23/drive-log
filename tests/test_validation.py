@@ -27,6 +27,7 @@ def test_valid_data_passes():
         ({"total_cost": -1}, 1000),
         ({"mileage": 1000}, 1000),
         ({"mileage": 900}, 1000),
+        ({"date": date(2999, 1, 1)}, 1000),
     ],
 )
 def test_invalid_data_raises(kw, prev):

@@ -39,3 +39,14 @@ def test_mileage_not_greater_than_previous_is_rejected(client):
 def test_negative_liters_rejected(client):
     vid = create_vehicle(client)
     assert refuel(client, vid, 1000, liters=-1).status_code == 422
+
+
+def test_unknown_vehicle_returns_404(client):
+    r = refuel(client, 999, 1000)
+    assert r.status_code == 404
+
+
+def test_refuel_updates_vehicle_mileage(client):
+    vid = create_vehicle(client)
+    refuel(client, vid, 1500)
+    assert client.get(f"/vehicles/{vid}").json()["current_mileage"] == 1500

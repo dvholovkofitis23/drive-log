@@ -13,3 +13,11 @@ def test_consumption_no_previous_refuel():
 
 def test_consumption_zero_distance():
     assert calculate_consumption(1000, 1000, 35) is None
+
+
+def test_consumption_skipped_for_partial_refuel():
+    assert calculate_consumption(1000, 1100, 10, full_tank=False) is None
+
+
+def test_consumption_skipped_after_partial_refuel():
+    assert calculate_consumption(1000, 1100, 10, prev_full_tank=False) is None
